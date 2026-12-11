@@ -1,4 +1,4 @@
-namespace EmployeeManagement.Api.Models;
+namespace EmployeeManagement.Core.Models;
 
 public class Employee
 {

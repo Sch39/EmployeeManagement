@@ -1,4 +1,6 @@
-﻿using EmployeeManagement.Api.Models;
+﻿using EmployeeManagement.Core.Models;
+using EmployeeManagement.Core.Services;
+
 
 namespace EmployeeManagement.Api.Services;
 

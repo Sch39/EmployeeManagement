@@ -1,6 +1,6 @@
-﻿using EmployeeManagement.Api.Models;
+﻿using EmployeeManagement.Core.Models;
 
-namespace EmployeeManagement.Api.Services;
+namespace EmployeeManagement.Core.Services;
 
 public interface IEmployeeService
 {

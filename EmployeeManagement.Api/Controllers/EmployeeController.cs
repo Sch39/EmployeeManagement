@@ -1,5 +1,5 @@
-﻿using EmployeeManagement.Api.Models;
-using EmployeeManagement.Api.Services;
+﻿using EmployeeManagement.Core.Models;
+using EmployeeManagement.Core.Services;
 using Microsoft.AspNetCore.Mvc;
 
 namespace EmployeeManagement.Api.Controllers;

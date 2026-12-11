@@ -1,4 +1,6 @@
 using EmployeeManagement.Api.Services;
+using EmployeeManagement.Core.Services;
+
 
 
 var builder = WebApplication.CreateBuilder(args);
