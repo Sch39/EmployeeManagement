@@ -1,4 +1,5 @@
 <Solution>
   <Project Path="EmployeeManagement.Api/EmployeeManagement.Api.csproj" />
   <Project Path="EmployeeManagement.Core/EmployeeManagement.Core.csproj" Id="2c45baea-0d8e-4c00-b991-556c412c5960" />
+  <Project Path="EmployeeManagement.Tests/EmployeeManagement.Tests.csproj" Id="16eff2ea-ebc3-4f50-968b-267d50759d0b" />
 </Solution>
