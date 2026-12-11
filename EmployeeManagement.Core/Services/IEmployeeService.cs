@@ -4,13 +4,23 @@ namespace EmployeeManagement.Core.Services;
 
 public interface IEmployeeService
 {
-    IEnumerable<Employee> GetAll();
+    Task<IReadOnlyList<Employee>> GetAllAsync(
+            CancellationToken cancellationToken);
 
-    Employee? GetById(int id);
+    Task<Employee?> GetByIdAsync(
+        int id,
+        CancellationToken cancellationToken);
 
-    Employee Create(Employee employee);
+    Task<Employee> CreateAsync(
+        Employee employee,
+        CancellationToken cancellationToken);
 
-    bool Update(int id, Employee employee);
+    Task<bool> UpdateAsync(
+        int id,
+        Employee employee,
+        CancellationToken cancellationToken);
 
-    void Delete(int id);
+    Task<bool> DeleteAsync(
+        int id,
+        CancellationToken cancellationToken);
 }

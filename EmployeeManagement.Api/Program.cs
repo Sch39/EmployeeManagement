@@ -1,4 +1,8 @@
+using EmployeeManagement.Core.Repositories;
 using EmployeeManagement.Core.Services;
+using EmployeeManagement.Infrastructure.Data;
+using EmployeeManagement.Infrastructure.Repositories;
+using Microsoft.EntityFrameworkCore;
 
 
 
@@ -9,7 +13,12 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 
-builder.Services.AddSingleton<IEmployeeService, EmployeeService>();
+builder.Services.AddDbContext<EmployeeDbContext>(options =>
+    options.UseSqlServer(
+        builder.Configuration.GetConnectionString("DefaultConnection")));
+
+builder.Services.AddScoped<IEmployeeRepository, EmployeeRepository>();
+builder.Services.AddScoped<IEmployeeService, EmployeeService>();
 
 var app = builder.Build();
 
