@@ -1,8 +1,7 @@
 ﻿using EmployeeManagement.Core.Models;
-using EmployeeManagement.Core.Services;
 
 
-namespace EmployeeManagement.Api.Services;
+namespace EmployeeManagement.Core.Services;
 
 public class EmployeeService: IEmployeeService
 {
