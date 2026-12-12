@@ -1,4 +1,8 @@
-﻿using EmployeeManagement.Core.Models;
+﻿using Azure.Core;
+using EmployeeManagement.Api.DTOs.Mapping;
+using EmployeeManagement.Api.DTOs.Requests;
+using EmployeeManagement.Api.DTOs.Responses;
+using EmployeeManagement.Core.Models;
 using EmployeeManagement.Core.Services;
 using Microsoft.AspNetCore.Mvc;
 
@@ -17,36 +21,38 @@ public class EmployeeController: ControllerBase
 
     [HttpGet]
     [ProducesResponseType(typeof(IEnumerable<Employee>), StatusCodes.Status200OK)]
-    public async Task<IActionResult> GetAll(CancellationToken cancellationToken)
+    public async Task<ActionResult<IReadOnlyList<EmployeeResponse>>> GetAll(CancellationToken cancellationToken)
     {
         var employees = await _service.GetAllAsync(cancellationToken);
-        return Ok(employees);
+        var response = employees.Select(EmployeeMapper.ToResponse).ToList();
+        return Ok(response);
     }
 
     [HttpGet("{id:int}")]
     [ProducesResponseType(typeof(Employee), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public async Task<IActionResult> GetById(int id, CancellationToken cancellationToken)
+    public async Task<ActionResult<EmployeeResponse>> GetById(int id, CancellationToken cancellationToken)
     {
         var employee = await _service.GetByIdAsync(id, cancellationToken);
         if (employee == null)
         {
             return NotFound();
         }
-        return Ok(employee);
+        return Ok(EmployeeMapper.ToResponse(employee));
     }
 
     [HttpPost]
     [ProducesResponseType(typeof(Employee), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
-    public async Task<IActionResult> Create([FromBody] Employee employee, CancellationToken cancellationToken)
+    public async Task<ActionResult<EmployeeResponse>> Create([FromBody] CreateEmployeeRequest request, CancellationToken cancellationToken)
     {
+        var employee = EmployeeMapper.ToEntity(request);
         var result = await _service.CreateAsync(employee, cancellationToken);
-
+        var response = EmployeeMapper.ToResponse(result);
         return CreatedAtAction(
             nameof(GetById),
-            new { id = result.Id },
-            result
+            new { id = response.Id },
+            response
         );
     }
 
@@ -54,10 +60,18 @@ public class EmployeeController: ControllerBase
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
-    public async Task<IActionResult> Update(int id, [FromBody] Employee employee, CancellationToken cancellationToken)
+    public async Task<ActionResult<EmployeeResponse>> Update(int id, [FromBody] UpdateEmployeeRequest request, CancellationToken cancellationToken)
     {
-        var result = await _service.UpdateAsync(id, employee, cancellationToken);
-        if (!result)
+        var existingEmployee = await _service.GetByIdAsync(id, cancellationToken);
+        if (existingEmployee == null)
+        {
+            return NotFound();
+        }
+
+        EmployeeMapper.ApplyUpdate(existingEmployee, request);
+
+        var updated = await _service.UpdateAsync(id, existingEmployee, cancellationToken);
+        if (!updated)
         {
             return NotFound();
         }
@@ -69,12 +83,12 @@ public class EmployeeController: ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Delete(int id, CancellationToken cancellationToken)
     {
-        var isExisting = await _service.GetByIdAsync(id, cancellationToken);
-        if (isExisting == null)
-        {
+        var deleted = await _service.DeleteAsync(
+            id, cancellationToken);
+
+        if (!deleted)
             return NotFound();
-        }
-        await _service.DeleteAsync(id, cancellationToken);
+
         return NoContent();
     }
 }

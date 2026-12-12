@@ -1,3 +1,4 @@
+using EmployeeManagement.Api.Middleware;
 using EmployeeManagement.Core.Repositories;
 using EmployeeManagement.Core.Services;
 using EmployeeManagement.Infrastructure.Data;
@@ -7,6 +8,9 @@ using Microsoft.EntityFrameworkCore;
 
 
 var builder = WebApplication.CreateBuilder(args);
+
+// Exception handling
+builder.Services.AddProblemDetails();
 
 // Add services to the container.
 
@@ -33,6 +37,10 @@ if (app.Environment.IsDevelopment())
         options.SwaggerEndpoint("/openapi/v1.json", "v1");
     });
 }
+
+app.UseExceptionHandler();
+
+app.UseMiddleware<RequestLoggingMiddleware>();
 
 app.UseHttpsRedirection();
 
